@@ -226,6 +226,21 @@ duration=28.000000
 
 If width/height don't match, check `canvas` in `src/theme.ts` and the `--scale` flag.
 
+Check the first audio stream separately when the master should have sound:
+
+```bash
+ffprobe -v error -select_streams a:0 \
+  -show_entries stream=codec_name,channels,sample_rate,duration \
+  -of default=noprint_wrappers=1 out/master.mp4
+```
+
+For an H.264/AAC master, expect `codec_name=aac` and the intended channel
+count. An empty response means the file has no audio stream, even when
+`ffprobe` exits successfully. Compare the video duration above with
+`durationInFrames / fps` from the selected composition. A file that plays
+can still end early. If audio is present but sounds silent, spot-check the
+render itself.
+
 ## Partial-MP4 gotcha
 
 If a render is killed mid-way (Ctrl+C, OOM), the output file is a partial MP4 - it often plays, but the timeline ends early. Remotion's progress bar reports percent of frames, not percent of encoded video.
